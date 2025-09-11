@@ -13,8 +13,39 @@ doc = app.active_document
 """
 
 import win32com.client
+import pythoncom
 
 #Written with the help of chatGPT based on my MATLAB code
+
+def invoke_com_method(com_object, function_name, *args):
+    """
+    Invokes a method on a COM object by its name.
+
+    Parameters:
+        com_object: The COM object (created using win32com.client.Dispatch).
+        function_name (str): The name of the method to invoke.
+        *args: Arguments to pass to the method.
+
+    Returns:
+        The result of the method call, or None if the method fails.
+    """
+    try:
+        # Get the DISPID (Dispatch ID) of the function by name
+        dispid = com_object._oleobj_.GetIDsOfNames(0, function_name)
+
+        # Invoke the function using the DISPID
+        result = com_object._oleobj_.Invoke(
+            dispid,  # DISPID of the function
+            0,  # Reserved, must be 0
+            win32com.client.pythoncom.DISPATCH_METHOD,  # Indicates a method call
+            1,  # Indicates arguments are being passed
+            *args  # Arguments to pass to the function
+        )
+        return result
+    except pythoncom.com_error as e:
+        print(f"Failed to invoke function '{function_name}': {e}")
+        return None
+
 
 class Application:
     def __init__(self):
@@ -80,7 +111,8 @@ class Document:
         self.doc = com_object
         self.app = app #Application
         self.channel_names = self._get_channel_names()
-        self.units = self._get_units()
+        self.invoke = invoke_com_method
+        #self.units = self._get_units()
         
 
     def _get_channel_names(self):
