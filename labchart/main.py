@@ -9,6 +9,7 @@ Created on Wed Mar 12 14:16:48 2025
 import labchart
 app = labchart.Application()
 doc = app.active_document
+#1b - 1 based, i.e. starts counting at 1, not 0
 block_number_1b = 6
 chan1 = "EUS EMG"
 chan2 = "EUS 100 Hz High Pass"
